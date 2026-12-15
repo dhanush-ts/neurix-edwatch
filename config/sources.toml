@@ -12,7 +12,7 @@ max_results = 40
 queries = [
   'abs:"intelligent tutoring" OR abs:"AI tutor" OR abs:"tutoring system"',
   'abs:"knowledge tracing" OR abs:"mastery learning" OR abs:"adaptive learning"',
-  '(abs:"math" OR abs:"mathematics") AND (abs:"LLM" OR abs:"language model") AND (abs:"student" OR abs:"education" OR abs:"tutor")',
+  '(abs:"math" OR abs:"mathematics") AND (abs:"LLM" OR abs:"language model") AND (abs:"tutor" OR abs:"tutoring" OR abs:"classroom" OR abs:"mathematics education" OR abs:"K-12")',
   'abs:"misconception" AND (abs:"student" OR abs:"learner")',
 ]
 

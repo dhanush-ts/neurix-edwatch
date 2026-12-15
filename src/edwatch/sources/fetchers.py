@@ -34,7 +34,7 @@ def search_arxiv(query: str, max_results: int = 40, days: int = 7) -> list[RawIt
     r = get("https://export.arxiv.org/api/query", params={
         "search_query": query, "start": 0, "max_results": max_results,
         "sortBy": "submittedDate", "sortOrder": "descending",
-    })
+    }, timeout=60)  # arXiv's API is slow under load
     feed = feedparser.parse(r.content)
     if feed.bozo and not feed.entries:
         raise SourceError(f"arXiv returned unparseable feed: {feed.bozo_exception}")
