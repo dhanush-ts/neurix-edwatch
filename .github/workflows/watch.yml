@@ -1,0 +1,71 @@
+name: AI & education watch
+
+on:
+  schedule:
+    - cron: "0 11 * * 1"   # Mondays 11:00 UTC (07:00 Toronto / 08:00 Moncton)
+  workflow_dispatch: {}     # "Run workflow" button for an on-demand digest
+
+permissions:
+  contents: write           # to commit the digest back to the repo
+
+concurrency:
+  group: edwatch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: uv sync --extra dev --frozen
+
+      - name: Basic checks (offline tests)
+        run: uv run pytest -q
+
+      # The SQLite state (seen items, scores, feedback) is what makes dedupe work
+      # across runs. A fresh cache key is saved each run; restore picks the latest.
+      - name: Restore state
+        uses: actions/cache/restore@v4
+        with:
+          path: data/edwatch.db
+          key: edwatch-state-${{ github.run_id }}
+          restore-keys: edwatch-state-
+
+      - name: Run the watch
+        env:
+          LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'anthropic' }}
+          LLM_MODEL: ${{ vars.LLM_MODEL || 'claude-opus-5-5' }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: uv run edwatch run
+
+      - name: Save state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/edwatch.db
+          key: edwatch-state-${{ github.run_id }}
+
+      - name: Commit digest
+        run: |
+          git config user.name "edwatch-bot"
+          git config user.email "edwatch-bot@users.noreply.github.com"
+          git add digests/
+          git diff --cached --quiet || git commit -m "Digest $(date -u +%Y-%m-%d)"
+          git push
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: digest-${{ github.run_id }}
+          path: digests/
