@@ -1,0 +1,14 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+# runtime state (the GitHub Action persists it with actions/cache)
+data/*.db
+data/*.db-*
+data/logs/
+# local copy of the assignment brief
+*.pdf

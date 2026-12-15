@@ -1,0 +1,70 @@
+# Sources the watch pulls from. Every entry is fetched through the MCP server
+# (src/edwatch/mcp_server.py), so the same list is also usable from Claude Desktop.
+#
+# `kind_hint` is what the source *usually* publishes. The LLM makes the final
+# research / tool / policy call per item; the hint is only a prior.
+
+[arxiv]
+enabled = true
+max_results = 40
+# arXiv API query syntax. Kept narrow on purpose: broad "LLM" queries return
+# hundreds of irrelevant papers per day and cost tokens to reject.
+queries = [
+  'abs:"intelligent tutoring" OR abs:"AI tutor" OR abs:"tutoring system"',
+  'abs:"knowledge tracing" OR abs:"mastery learning" OR abs:"adaptive learning"',
+  '(abs:"math" OR abs:"mathematics") AND (abs:"LLM" OR abs:"language model") AND (abs:"student" OR abs:"education" OR abs:"tutor")',
+  'abs:"misconception" AND (abs:"student" OR abs:"learner")',
+]
+
+[hackernews]
+enabled = true
+hits_per_query = 15
+queries = ["AI tutor", "AI education", "math tutor", "edtech LLM", "Khanmigo", "students ChatGPT"]
+
+[github]
+enabled = true
+per_query = 8
+# Repos pushed in the lookback window, sorted by stars.
+queries = [
+  "ai tutor math",
+  "knowledge tracing",
+  "intelligent tutoring system",
+  "math word problem llm",
+  "education llm benchmark",
+]
+
+[[rss]]
+name = "EdSurge"
+url = "https://www.edsurge.com/articles_rss"
+kind_hint = "tool"
+
+[[rss]]
+name = "The Hechinger Report"
+url = "https://hechingerreport.org/feed/"
+kind_hint = "policy"
+
+[[rss]]
+name = "K-12 Dive"
+url = "https://www.k12dive.com/feeds/news/"
+kind_hint = "policy"
+
+[[rss]]
+name = "Google for Education blog"
+url = "https://blog.google/outreach-initiatives/education/rss/"
+kind_hint = "tool"
+
+[[rss]]
+name = "Google News: AI education policy Canada"
+url = "https://news.google.com/rss/search?q=%22artificial+intelligence%22+(school+OR+education+OR+students)+(Canada+OR+Ontario+OR+%22British+Columbia%22+OR+Alberta+OR+Quebec)&hl=en-CA&gl=CA&ceid=CA:en"
+kind_hint = "policy"
+
+[[rss]]
+name = "Google News: AI math tutoring"
+url = "https://news.google.com/rss/search?q=%22AI+tutor%22+OR+%22AI+tutoring%22+math&hl=en-CA&gl=CA&ceid=CA:en"
+kind_hint = "tool"
+
+[federal_register]
+# US federal government documents (rules, notices, executive orders). No key.
+enabled = true
+per_page = 15
+terms = ['"artificial intelligence" education', '"artificial intelligence" students']
