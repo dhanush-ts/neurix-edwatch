@@ -72,6 +72,8 @@ class Settings:
     def model(self) -> str:
         if self.llm_model:
             return self.llm_model
+        if self.llm_provider == "codex":
+            return "codex (default model)"
         return "claude-opus-5-5" if self.llm_provider == "anthropic" else "llama-3.3-70b-versatile"
 
     def prices(self) -> tuple[float, float]:

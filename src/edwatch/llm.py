@@ -245,9 +245,106 @@ class OpenAICompatLLM(LLM):
         raise LLMError(f"tool loop did not finish within {max_steps} steps")
 
 
+class CodexLLM(LLM):
+    """OpenAI Codex, driven programmatically through `codex exec` (uses your Codex / ChatGPT login).
+
+    Each call is one ephemeral, read-only Codex session in an empty temp dir, with
+    `--output-schema` enforcing the JSON shape. For the analyst step Codex is given
+    the edwatch MCP server via `-c mcp_servers.edwatch...`, so Codex itself
+    discovers and calls the MCP tools; we read the calls back from the JSONL events.
+    """
+
+    NO_TOOLS = ("Answer only from the text in this prompt. Do not run shell commands, "
+                "read files or browse.\n\n")
+
+    def __init__(self, settings: Settings):
+        super().__init__(settings)
+        import shutil
+
+        self.exe = shutil.which("codex")
+        if not self.exe:
+            raise LLMFatalError("LLM_PROVIDER=codex needs the Codex CLI on PATH (npm i -g @openai/codex; codex login).")
+
+    def _run(self, prompt: str, schema: dict, effort: str, extra: list[str] | None = None,
+             timeout: int = 420) -> tuple[str, list[dict]]:
+        import os
+        import subprocess
+        import tempfile
+
+        with tempfile.TemporaryDirectory(prefix="edwatch-codex-") as tmp:
+            schema_path = os.path.join(tmp, "schema.json")
+            out_path = os.path.join(tmp, "out.txt")
+            with open(schema_path, "w", encoding="utf-8") as f:
+                json.dump(schema, f)
+            cmd = [self.exe, "exec", "--ephemeral", "--skip-git-repo-check", "-s", "read-only",
+                   "--json", "--output-schema", schema_path, "-o", out_path, "-C", tmp,
+                   "-c", f'model_reasoning_effort="{effort}"']
+            if self.s.llm_model:
+                cmd += ["-m", self.s.llm_model]
+            cmd += (extra or []) + ["-"]
+            try:
+                proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True,
+                                      encoding="utf-8", errors="replace", timeout=timeout)
+            except subprocess.TimeoutExpired as e:
+                raise LLMError(f"codex timed out after {timeout}s") from e
+            events = []
+            for line in proc.stdout.splitlines():
+                try:
+                    events.append(json.loads(line))
+                except json.JSONDecodeError:
+                    continue
+            for ev in events:
+                if ev.get("type") == "turn.completed":
+                    u = ev.get("usage", {})
+                    cached = u.get("cached_input_tokens", 0)
+                    self.usage.add(u.get("input_tokens", 0) - cached, u.get("output_tokens", 0), cached)
+            if proc.returncode != 0:
+                err = (proc.stderr or "").strip().splitlines()[-1:] or ["unknown error"]
+                if "login" in err[0].lower() or "unauthorized" in err[0].lower():
+                    raise LLMFatalError(f"codex is not logged in: run `codex login` ({err[0]})")
+                raise LLMError(f"codex exited {proc.returncode}: {err[0][:300]}")
+            try:
+                with open(out_path, encoding="utf-8") as f:
+                    return f.read(), events
+            except FileNotFoundError as e:
+                raise LLMError("codex produced no final message") from e
+
+    def json_call(self, system, user, schema, *, effort="low", max_tokens=6000) -> str:
+        text, _ = self._run(f"{self.NO_TOOLS}{system}\n\n---\n\n{user}", schema, effort)
+        return text
+
+    async def tool_loop(self, system, user, tools, execute, schema, *, max_steps=6):
+        import sys
+
+        from edwatch.config import ROOT
+
+        py = sys.executable.replace("\\", "/")
+        src = str(ROOT / "src").replace("\\", "/")
+        names = json.dumps([t.name for t in tools])
+        extra = [
+            "-c", f'mcp_servers.edwatch.command="{py}"',
+            "-c", 'mcp_servers.edwatch.args=["-m","edwatch.mcp_server"]',
+            "-c", f'mcp_servers.edwatch.env={{PYTHONPATH="{src}",PYTHONIOENCODING="utf-8"}}',
+            "-c", f"mcp_servers.edwatch.enabled_tools={names}",
+            "-c", "mcp_servers.edwatch.startup_timeout_sec=30",
+        ]
+        prompt = (f"{system}\n\nYou have the `edwatch` MCP server. Use only its tools "
+                  f"({', '.join(t.name for t in tools)}); do not run shell commands.\n\n---\n\n{user}")
+        text, events = await asyncio.to_thread(self._run, prompt, schema, "medium", extra, 600)
+        trace = []
+        for ev in events:
+            item = ev.get("item") or {}
+            if ev.get("type") == "item.completed" and item.get("type") == "mcp_tool_call":
+                trace.append({"tool": item.get("tool"), "input": item.get("arguments"),
+                              "ok": item.get("status") == "completed" and not item.get("error")})
+        return text, trace
+
+
 def make_llm(settings: Settings) -> LLM:
     if settings.llm_provider == "anthropic":
         return AnthropicLLM(settings)
     if settings.llm_provider == "openai":
         return OpenAICompatLLM(settings)
-    raise LLMFatalError(f"Unknown LLM_PROVIDER {settings.llm_provider!r} (use 'anthropic' or 'openai').")
+    if settings.llm_provider == "codex":
+        return CodexLLM(settings)
+    raise LLMFatalError(f"Unknown LLM_PROVIDER {settings.llm_provider!r} (use 'anthropic', 'openai' or 'codex').")

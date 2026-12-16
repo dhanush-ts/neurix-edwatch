@@ -32,6 +32,13 @@ cp .env.example .env           # then add an LLM key (see below)
 **LLM key.** You need one of:
 
 * **Claude (default):** set `ANTHROPIC_API_KEY` (or `LLM_API_KEY`) in `.env`. The default model is `claude-opus-5-5`. A run scores about 40 items, which costs roughly $0.3–0.6 (see NOTES.md).
+* **OpenAI Codex, no API key** (what produced `samples/`): install the Codex CLI (`npm i -g @openai/codex`), run `codex login`, then set:
+  ```
+  LLM_PROVIDER=codex
+  LLM_PRICE_IN_PER_MTOK=0
+  LLM_PRICE_OUT_PER_MTOK=0
+  ```
+  Each scoring call is an ephemeral, read-only `codex exec --output-schema` session. In the analyst step, Codex is given the edwatch MCP server and calls its tools itself. A run takes about 3–4 minutes with `LLM_CONCURRENCY=6`.
 * **Any OpenAI-compatible endpoint, free tiers included:** for example, with a free Groq key:
   ```
   LLM_PROVIDER=openai
@@ -120,5 +127,9 @@ src/edwatch/
 tests/                           offline checks
 samples/                         example output
 ```
+
+## Sample output
+
+`samples/2026-12-16-run1.md` / `.html` come from a real run using the Codex provider: 75 items fetched from 23 source queries, 4 duplicates, 37 pre-filtered out, 34 scored, 0 failures, 11 in the digest, and 4 MCP tool calls by the analyst. Running again straight away gave `new 0 | already seen 71`. `samples/dry-run-2026-12-16.txt` is the matching dry run.
 
 Demo video: not recorded.
