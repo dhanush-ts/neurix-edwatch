@@ -1,0 +1,38 @@
+
+Run #1: fetched 75 | new 71 | duplicates 4 | already seen 0 | pre-filtered out 37 | deferred 0
+
+Dry run: 34 items would be sent to the LLM:
+  - [arXiv] Power System Education in the AI Era: An Interactive and Personalized Learning Platform
+  - [GitHub] 098sujalkumar/edututor-socratic-llm
+  - [Google News: AI math tutoring] Can This AI Tutor Turbocharge Math Learning? (Opinion) - Education Week
+  - [GitHub] NguyenNgan04092001/math_tutor_deepagents
+  - [Google News: AI education policy Canada] Government of Canada - Canada and India bring together students to build AI prototypes in health car
+  - [The Hechinger Report] First major US study of AI chatbots for teachers shows test scores increased in the districts that p
+  - [arXiv] The Fast-Fooding of Mathematics Education
+  - [GitHub] dszymanskiq/whiteboard-ai-tutor
+  - [arXiv] Random Splits Overstate Knowledge Tracing
+  - [GitHub] mlranidev/ai-math-tutor
+  - [GitHub] nadermaleki/math-tutor
+  - [arXiv] Code$\times$KT: A Unified Framework for Programming Knowledge Tracing by Bridging Code Semantics and
+  - [arXiv] Finding Your Mastery Frontier: Prerequisite Graphs for Shorter Cold-Start Placement on Generated Cou
+  - [GitHub] gavss-creat/Ai4edu-math
+  - [arXiv] FiberField: Adaptive information theory-guided neural fields for white matter microstructure
+  - [EdSurge] Parents Who Distrust AI in Classrooms Have a Point. Here’s the Bar Edtech Should Clear.
+  - [GitHub] HuiLi130/Retrieval-augmented-generation-Socratic-tutoring-Knowledge-tracing-Answer-leakage-Prerequis
+  - [GitHub] lorm-labs/sensus-bench-1.0
+  - [GitHub] mladenovic217/AI-Math-Tutor
+  - [GitHub] thuann041124/AI-Maths-Tutor
+  - [Hacker News] Show HN: I made an app for learning world geography with spaced repetition
+  - [Google News: AI math tutoring] Newark Charter School Uses AI Tutoring to Close Achievement Gaps After Federal Funding Cuts - TAPint
+  - [arXiv] Calibrated on Average, Biased for the Class: Peer-Informed Recalibration of Knowledge-Tracing Foreca
+  - [arXiv] Multi-level Equivalent Parallel Exam Papers Generation via Heterogeneous Graph-based Reinforcement L
+  - [EdSurge] What AI Can’t Measure: Building Belonging in a New Kind of School
+  - [arXiv] NUTMEG: A Neural Neutrino Event Generator with Uncertainty Quantification and Theory Constraints
+  - [arXiv] Rethinking Classical Priors in Deep Microscopy Super-Resolution: A Hypothesis-Driven Analysis
+  - [GitHub] stonemagar/PyMentor-AI
+  - [EdSurge] Pressure Mounts on Google to Allow Schools to Opt Out of AI Features
+  - [The Hechinger Report] Trump administration turns to AI to screen civil rights complaints
+  - [K-12 Dive] Tucson USD to close 3 schools in 2028-29
+  - [K-12 Dive] Week In Review: HHS finalizes Head Start deregulation
+  - [GitHub] devrei/hangul
+  - [EdSurge] Sponsored: Teaching AI With Empathy — and an Eye on the Future
