@@ -57,11 +57,17 @@
 * A hosted database so state no longer depends on the Actions cache.
 * Feedback that adjusts the scores themselves (per-theme priors), not only the few-shot examples.
 
-## Top three roadmap ideas
+## Top three roadmap ideas the watch surfaced (run of 2026-12-16)
 
-Not filled in yet. No LLM key was available in the build environment, so the watch hasn't produced a scored digest. `samples/dry-run-2026-12-16.txt` is a real collection run (75 items fetched, 34 queued for scoring). It shows strong candidates for the next real run: prerequisite graphs for cold-start placement, knowledge-tracing calibration, optimizing tutor LLMs for pedagogy, family-facing learning analytics for math homework, and parent trust in classroom AI. After the first `edwatch run`, replace this section with the top picks from `digests/latest.md`.
+1. **Time-based evaluation of mastery evaluation (M).** *Random Splits Overstate Knowledge Tracing* shows random learner splits inflate KT AUC by 0.5–7.2 points on future interactions. Add calendar cut-off evaluation to our mastery-model pipeline before trusting offline accuracy numbers.
+2. **Frontier-based diagnostic placement (M).** *Finding Your Mastery Frontier* uses prerequisite graphs and uncertainty-minimizing question selection to cut cold-start placement questions by 24–35% in simulation. Pilot it on our grade 6–8 diagnostic with the prerequisite map, measuring question count and how many placements respect prerequisites.
+3. **Calibration audit by learner cohort (S).** *Calibrated on Average, Biased for the Class* finds KT forecasts that are well calibrated overall but biased for specific classes. Audit our mastery probabilities per cohort (grade, province, language) before parents see them on the dashboard.
+
+What I noticed: research items dominated. The policy items (Google AI opt-outs, parent distrust of classroom AI) scored 3–4, because those feeds only give short excerpts, so the model honestly marked them `insufficient_information`. Page enrichment only kicks in below 80 characters of text. Raising that threshold for policy feeds is the first thing I'd tune.
 
 ## Cost per run
+
+* **Codex** (the sample run, ChatGPT/Codex subscription): $0 marginal cost. The tokens are still recorded: 35 calls, about 223k input + 585k cached input, and 8.4k output tokens. Most of the input is Codex's own agent prompt (about 20k tokens per call), which is the overhead of running it as a subprocess rather than calling a model API directly.
 
 With `claude-opus-5-5` ($4 / $20 per million tokens), 40 items × (~1.8k input + ~0.5k output, thinking included) plus the analyst step comes to about **$0.30–0.60 per run**. On a free Groq or Gemini tier it is $0. Each digest's run report shows the measured tokens and cost.
 
