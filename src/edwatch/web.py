@@ -21,12 +21,12 @@ form.filters{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;background
 .meta{color:#666;font-size:.85rem}.rec{background:#f5f2ff;padding:.3rem .6rem;border-left:3px solid #6b4fd8;margin:.4rem 0}
 .fb button{cursor:pointer;border:1px solid #ccc;background:#fff;border-radius:5px;padding:.1rem .5rem}
 .fb .on{background:#dff3e4;border-color:#5a9}.fb .off{background:#fbe3e3;border-color:#c77}.flag{color:#a2470b;font-size:.85rem}
-nav a{margin-right:1rem}
+nav a{margin-right:.3rem}nav .run{margin-right:1rem;white-space:nowrap}
 </style></head><body>
 <h1>AI &amp; Education Watch</h1>
 <nav><b>Runs:</b> <a href="{{ url_for('index') }}">all</a>
-{% for r in runs[:12] %}<a href="{{ url_for('index', run=r.id) }}">#{{ r.id }} {{ r.started[:10] }}</a>
-{% if r.digest_path %}(<a href="{{ url_for('digest', run_id=r.id) }}">md</a>){% endif %}{% endfor %}</nav>
+{% for r in runs[:12] %}<span class="run"><a href="{{ url_for('index', run=r.id) }}">#{{ r.id }} {{ r.started[:10] }}</a>
+{%- if r.digest_path %} (<a href="{{ url_for('digest', run_id=r.id) }}" style="margin:0">digest</a>){% endif %}</span>{% endfor %}</nav>
 <form class="filters" method="get">
  <input type="hidden" name="run" value="{{ run or '' }}">
  <select name="type"><option value="">all types</option>

@@ -63,7 +63,12 @@
 2. **Frontier-based diagnostic placement (M).** *Finding Your Mastery Frontier* uses prerequisite graphs and uncertainty-minimizing question selection to cut cold-start placement questions by 24–35% in simulation. Pilot it on our grade 6–8 diagnostic with the prerequisite map, measuring question count and how many placements respect prerequisites.
 3. **Calibration audit by learner cohort (S).** *Calibrated on Average, Biased for the Class* finds KT forecasts that are well calibrated overall but biased for specific classes. Audit our mastery probabilities per cohort (grade, province, language) before parents see them on the dashboard.
 
-What I noticed: research items dominated. The policy items (Google AI opt-outs, parent distrust of classroom AI) scored 3–4, because those feeds only give short excerpts, so the model honestly marked them `insufficient_information`. Page enrichment only kicks in below 80 characters of text. Raising that threshold for policy feeds is the first thing I'd tune.
+What I noticed: research items dominated. The policy items (Google AI opt-outs, parent distrust of classroom AI) scored 3–4, because those feeds only give short excerpts, so the model honestly marked them `insufficient_information`. **Fixed after run #1:** items from RSS and the Federal Register now get the full article (paragraph text only, via `fetch_page_text`) whenever the feed gives under 600 characters (tested live: a K-12 Dive story went from a one-line teaser to 2,500 characters of article). The next day's run (#3, which ran *before* this fix) already showed what a policy item looks like with enough text: a K-12 Dive story with a fuller excerpt, about the FTC's $1B Google settlement over AI and children's privacy, scored 6/10 and became the top pick: *review how parental consent is recorded before minors use AI tutoring*.
+
+## Bugs the real runs caught
+
+* **Codex rejected every MCP call in run #1.** `codex exec` runs with approval policy `never`, so the analyst's four MCP calls (`search_past_items` ×3, `get_feedback_summary`) all came back `requires approval`. The analyst still wrote its top picks, but from the items in its prompt alone, without checking history. The run report listed the calls without showing that they failed, so I didn't notice at first. Fix: pre-approve only the edwatch server (its `enabled_tools` allowlist still applies), and the run report now marks failed tool calls. In run #3, all 5 calls (`get_feedback_summary`, `search_past_items` ×2, `fetch_page_text` ×2) succeeded. `samples/2026-12-16-run1.md` is kept exactly as produced.
+* **Thin policy items**: see above.
 
 ## Cost per run
 
@@ -73,4 +78,4 @@ With `claude-opus-5-5` ($4 / $20 per million tokens), 40 items × (~1.8k input +
 
 ## How AI tools were used
 
-I built this with Claude Code (Claude Opus 5.5): it scaffolded the code, wrote the tests and drafted these docs. Before finalising them, I probed each source endpoint live and ran the pipeline against real data (dry run) and the test suite.
+I built this with Claude Code (Claude Opus 5.5): it scaffolded the code, wrote the tests and drafted these docs. Before finalising them, I probed each source endpoint live and ran the pipeline against real data (dry run) and the test suite. OpenAI Codex is the LLM in the sample runs, driven programmatically through `codex exec --output-schema`. The README images were captured from the real UI and real digests with Playwright; the diagrams were rendered from HTML.
