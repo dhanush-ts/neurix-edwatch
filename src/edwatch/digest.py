@@ -121,7 +121,8 @@ def render_markdown(d: DigestData) -> str:
                f"(+{u.get('cache_read_tokens', 0):,} cached) / {u.get('output_tokens', 0):,} output tokens, "
                f"≈ ${st.get('cost_usd', 0):.3f}")
     if st.get("analyst_tools"):
-        out.append("- Analyst MCP tool calls: " + ", ".join(f"`{t['tool']}`" for t in st["analyst_tools"]))
+        out.append("- Analyst MCP tool calls: " + ", ".join(
+            f"`{t['tool']}`" + ("" if t.get("ok", True) else " (failed)") for t in st["analyst_tools"]))
     if st.get("analyst_error"):
         out.append(f"- Analyst step skipped: {st['analyst_error']}")
     out.append("")

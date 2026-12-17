@@ -327,6 +327,10 @@ class CodexLLM(LLM):
             "-c", f'mcp_servers.edwatch.env={{PYTHONPATH="{src}",PYTHONIOENCODING="utf-8"}}',
             "-c", f"mcp_servers.edwatch.enabled_tools={names}",
             "-c", "mcp_servers.edwatch.startup_timeout_sec=30",
+            # `codex exec` runs with approval policy "never", which rejects every MCP call
+            # that needs approval. Pre-approve only this server (and only the tools in
+            # enabled_tools above); everything else stays read-only and sandboxed.
+            "-c", 'mcp_servers.edwatch.default_tools_approval_mode="approve"',
         ]
         prompt = (f"{system}\n\nYou have the `edwatch` MCP server. Use only its tools "
                   f"({', '.join(t.name for t in tools)}); do not run shell commands.\n\n---\n\n{user}")
