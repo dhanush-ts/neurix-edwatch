@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import calendar
 import logging
+import re
 from datetime import datetime, timedelta, timezone
 
 import feedparser
@@ -145,7 +146,18 @@ def fetch_page_text(url: str, max_chars: int = 2500) -> str:
     ctype = r.headers.get("content-type", "")
     if "html" not in ctype and "text" not in ctype:
         raise SourceError(f"not a text page ({ctype or 'unknown type'})")
-    return clean_text(r.text, max_chars)
+    return article_text(r.text, max_chars)
+
+
+_PARA = re.compile(r"<p[\s>].*?</p>", re.I | re.S)
+
+
+def article_text(page_html: str, max_chars: int = 2500) -> str:
+    """The article body, not the menus: join the page's real paragraphs, else fall back
+    to all visible text."""
+    paras = [clean_text(p, 2000) for p in _PARA.findall(page_html)]
+    body = " ".join(p for p in paras if len(p) >= 60)
+    return body[:max_chars] if len(body) >= 200 else clean_text(page_html, max_chars)
 
 
 def _struct_to_dt(st) -> datetime | None:

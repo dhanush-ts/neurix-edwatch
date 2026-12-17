@@ -31,7 +31,12 @@ from edwatch.store import Store
 log = logging.getLogger(__name__)
 
 SOURCE_PRIORITY = {"arxiv": 0, "federal_register": 1, "github": 2, "rss": 3, "hackernews": 4}
-MAX_ENRICH = 8
+MAX_ENRICH = 12
+# News and policy feeds (RSS, Federal Register) usually give a one- or two-sentence
+# teaser. That was too little for the LLM to judge a policy story (run #1 scored them
+# 3-4 with insufficient_information), so these get the full article below this length.
+NEWS_SOURCES = {"rss", "federal_register"}
+NEWS_ENRICH_CHARS = 600
 
 
 @dataclass
@@ -129,12 +134,19 @@ def drop_seen(items: list[RawItem], store: Store) -> tuple[list[RawItem], int]:
 
 async def enrich_thin(tb: ToolBox, items: list[RawItem]) -> int:
     """Items whose feed gave (almost) no text get the page text, via the MCP fetch tool."""
-    thin = [i for i in items if len(i.text) < MIN_TEXT_CHARS and "news.google.com" not in i.url][:MAX_ENRICH]
+    def needs(i: RawItem) -> bool:
+        limit = NEWS_ENRICH_CHARS if i.source in NEWS_SOURCES else MIN_TEXT_CHARS
+        return len(i.text) < limit and "news.google.com" not in i.url  # Google News links are JS redirects
+
+    # thinnest first, so the budget goes where it helps most
+    thin = sorted((i for i in items if needs(i)), key=lambda i: len(i.text))[:MAX_ENRICH]
 
     async def one(it: RawItem) -> bool:
         res = await tb.call("fetch_page_text", {"url": it.url, "max_chars": 2500})
-        if res.get("ok") and len(res.get("text", "")) > len(it.text):
-            it.text = res["text"]
+        page = res.get("text", "") if res.get("ok") else ""
+        if len(page) > len(it.text):
+            # keep the feed's own text first: it is the publisher's summary of the story
+            it.text = f"{it.text}\n\n{page}".strip() if it.text and it.text not in page else page
             return True
         return False
 
